@@ -53,7 +53,11 @@ runcmd:
   # Install Ops Agent
   - |
     curl -fsSL https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh -o /tmp/ops-agent.sh
-    bash /tmp/ops-agent.sh --also-install
+    # write_files has already put config.yaml in place, so dpkg stops to ask
+    # whether to keep it and, with no terminal to answer, fails the install.
+    # Keep the file we wrote, for this install only.
+    printf '%s\n' 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' >/tmp/apt-keep-config.conf
+    APT_CONFIG=/tmp/apt-keep-config.conf bash /tmp/ops-agent.sh --also-install
 %{ for startup_command in additional_startup_commands ~}
   - |
 ${startup_command}
